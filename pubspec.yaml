@@ -1,0 +1,52 @@
+name: telegram_native_login
+description: >-
+  Log in with Telegram on Android, iOS, macOS, web, Windows and Linux. Native
+  Kotlin and Swift flows with PKCE and no third-party SDKs.
+version: 0.1.0
+topics:
+  - telegram
+  - authentication
+  - login
+  - oauth
+  - openid
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  meta: ^1.16.0
+  plugin_platform_interface: ^2.1.8
+  web: ^1.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  pigeon: ^31.1.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.telegram_native_login
+        pluginClass: TelegramNativeLoginPlugin
+      ios:
+        pluginClass: TelegramNativeLoginPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: TelegramNativeLoginPlugin
+        sharedDarwinSource: true
+      linux:
+        dartPluginClass: DesktopTelegramNativeLogin
+        dartFileName: src/platform/desktop/desktop_telegram_native_login.dart
+      windows:
+        dartPluginClass: DesktopTelegramNativeLogin
+        dartFileName: src/platform/desktop/desktop_telegram_native_login.dart
+      web:
+        pluginClass: WebTelegramNativeLogin
+        fileName: src/platform/web/web_telegram_native_login.dart
