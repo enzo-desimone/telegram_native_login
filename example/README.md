@@ -2,6 +2,8 @@
 
 A telegram form from the days of the teleprinter. Log in with your own bot, and Telegram's answer is printed on strips of paper, on every platform and in every window size.
 
+**👉 [Try it in your browser](https://vdes.it/telegram-native-login/demo/)**, with nothing to install.
+
 <p align="center">
   <img src="telegram-native-login.png" alt="The example on a desktop, with the setup details, and on a phone, after a login" width="820" />
 </p>

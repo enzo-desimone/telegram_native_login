@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://vdes.it/telegram-native-login/demo/"><img src="https://img.shields.io/badge/Live%20Demo-Try%20it%20now-FFCD1C?style=for-the-badge&logo=telegram&logoColor=white&labelColor=131B66" alt="Live Demo" /></a>
   <a href="https://pub.dev/packages/telegram_native_login"><img src="https://img.shields.io/pub/v/telegram_native_login?style=for-the-badge&logo=dart&color=131B66" alt="Pub Version" /></a>
   <a href="https://pub.dev/packages/telegram_native_login/score"><img src="https://img.shields.io/pub/points/telegram_native_login?style=for-the-badge&color=131B66" alt="Pub Points" /></a>
   <a href="#-supported-platforms"><img src="https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux-131B66?style=for-the-badge" alt="Platform Support" /></a>
@@ -19,6 +20,8 @@
 final result = await telegramLogin.signIn();
 print('Hello, ${result.user.name}!');
 ```
+
+**👉 [Try the live demo](https://vdes.it/telegram-native-login/demo/)**: log in from your browser with your own Telegram account. It is the [example app](#-example-app) built for the web. It has no backend, so what Telegram answers stays in your browser.
 
 ---
 
@@ -746,7 +749,7 @@ void main() {
 
 ## 📟 Example App
 
-The [example](example) is a telegram form from the days of the teleprinter: Telegram's answer is printed on strips of paper, whatever the size of the window. It runs on all the platforms with your own bot:
+The [example](example) is a telegram form from the days of the teleprinter: Telegram's answer is printed on strips of paper, whatever the size of the window. [Try it in your browser](https://vdes.it/telegram-native-login/demo/), or run it on any platform with your own bot:
 
 ```bash
 cd example
