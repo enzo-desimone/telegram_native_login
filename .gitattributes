@@ -1,0 +1,7 @@
+# The same files on every system, and in the published package.
+* text=auto eol=lf
+
+# Written by Pigeon.
+*.g.dart linguist-generated
+*.g.kt linguist-generated
+*.g.swift linguist-generated

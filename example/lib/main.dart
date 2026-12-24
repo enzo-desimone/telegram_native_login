@@ -1,149 +1,113 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:telegram_native_login/telegram_native_login.dart';
 
-/// Run the example with your own bot:
+import 'src/app_identity.dart';
+import 'src/bot.dart';
+import 'src/form_theme.dart';
+import 'src/login_status.dart';
+import 'src/setup_panel.dart';
+import 'src/telegram_form.dart';
+
+/// Run the example with your own bot. Copy `bot.sample.json` to `bot.json`,
+/// write your values in it, and:
 ///
 /// ```sh
-/// flutter run --dart-define=TELEGRAM_CLIENT_ID=123456789
+/// flutter run --dart-define-from-file=bot.json
 /// ```
-const telegramLogin = TelegramNativeLogin(
-  TelegramLoginConfig(
-    clientId: String.fromEnvironment(
-      'TELEGRAM_CLIENT_ID',
-      defaultValue: '123456789',
-    ),
-    // Android, iOS and macOS. The scheme is also declared in
-    // AndroidManifest.xml and in Info.plist.
-    redirectUri: 'telegram-native-login-example://login',
-    // Windows and Linux.
-    loopbackOrigin: 'http://localhost:53682',
-    scopes: {TelegramLoginScope.profile, TelegramLoginScope.phone},
-  ),
-);
+void main() => runApp(const ExampleApp(bot: Bot.fromEnvironment()));
 
-void main() => runApp(const ExampleApp());
+/// One configuration for all the platforms: each one reads what it needs.
+TelegramNativeLogin telegramLogin(Bot bot, Set<TelegramLoginScope> scopes) =>
+    TelegramNativeLogin(
+      TelegramLoginConfig(
+        clientId: bot.clientId,
+        // Android, iOS and macOS.
+        redirectUri: bot.redirectUri,
+        // Windows and Linux.
+        desktop: TelegramDesktopConfig(loginPage: bot.loginPage),
+        scopes: scopes,
+      ),
+    );
 
 class ExampleApp extends StatelessWidget {
-  const ExampleApp({super.key});
+  const ExampleApp({required this.bot, super.key});
+
+  final Bot bot;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Telegram Native Login',
-    theme: ThemeData(colorSchemeSeed: const Color(0xFF229ED9)),
-    darkTheme: ThemeData(
-      colorSchemeSeed: const Color(0xFF229ED9),
-      brightness: Brightness.dark,
-    ),
-    home: const LoginPage(),
+    debugShowCheckedModeBanner: false,
+    theme: formTheme(Brightness.light),
+    darkTheme: formTheme(Brightness.dark),
+    home: LoginPage(bot: bot),
   );
 }
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({required this.bot, super.key});
+
+  final Bot bot;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool _isSigningIn = false;
-  TelegramUser? _user;
-  String? _error;
+  Set<TelegramLoginScope> _scopes = const {
+    TelegramLoginScope.profile,
+    TelegramLoginScope.phone,
+  };
+  LoginStatus _status = const LoggedOut();
+  AppIdentity _identity = const AppIdentity();
+  bool _showSetup = false;
+
+  TelegramNativeLogin get _telegramLogin => telegramLogin(widget.bot, _scopes);
 
   @override
   void initState() {
     super.initState();
-    telegramLogin.warmUp();
+    _telegramLogin.warmUp();
+    unawaited(_readIdentity());
   }
 
-  Future<void> _signIn() async {
-    setState(() {
-      _isSigningIn = true;
-      _error = null;
-    });
-    TelegramUser? user;
-    String? error;
+  Future<void> _readIdentity() async {
+    final identity = await AppIdentity.read(loginHost: widget.bot.loginHost);
+    if (mounted) setState(() => _identity = identity);
+  }
+
+  Future<void> _logIn() async {
+    setState(() => _status = const WaitingForTelegram());
+    LoginStatus status;
     try {
-      final result = await telegramLogin.signIn();
+      final result = await _telegramLogin.signIn();
       // A real app sends result.idToken to its backend here, and considers the
       // user logged in only after the backend has validated it.
-      user = result.user;
+      status = LoggedIn(result);
     } on TelegramLoginException catch (e) {
-      // Closing the login is not an error for the user.
-      if (e.code != TelegramLoginErrorCode.cancelled) error = e.message;
+      status = switch (e.code) {
+        // The user changed their mind: it is not an error.
+        TelegramLoginErrorCode.cancelled ||
+        TelegramLoginErrorCode.accessDenied => const LoggedOut(),
+        _ => LoginFailed(e),
+      };
     }
-    if (!mounted) return;
-    setState(() {
-      _isSigningIn = false;
-      _user = user;
-      _error = error;
-    });
+    if (mounted) setState(() => _status = status);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Telegram Native Login')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 16,
-            children: [
-              if (_user case final user?)
-                _UserDetails(
-                  user: user,
-                  onSignOut: () => setState(() => _user = null),
-                )
-              else if (_isSigningIn) ...[
-                const CircularProgressIndicator(),
-                const TextButton(onPressed: _cancel, child: Text('Cancel')),
-              ] else
-                FilledButton.icon(
-                  onPressed: _signIn,
-                  icon: const Icon(Icons.send),
-                  label: const Text('Log in with Telegram'),
-                ),
-              if (_error case final error?)
-                Text(
-                  error,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  static void _cancel() => telegramLogin.cancel();
-}
-
-class _UserDetails extends StatelessWidget {
-  const _UserDetails({required this.user, required this.onSignOut});
-
-  final TelegramUser user;
-  final VoidCallback onSignOut;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    spacing: 8,
-    children: [
-      if (user.photoUrl case final photoUrl?)
-        CircleAvatar(
-          radius: 40,
-          foregroundImage: NetworkImage(photoUrl.toString()),
-        ),
-      Text(
-        user.name ?? user.subject,
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      if (user.username case final username?) Text('@$username'),
-      if (user.phoneNumber case final phoneNumber?) Text('+$phoneNumber'),
-      TextButton(onPressed: onSignOut, child: const Text('Start over')),
-    ],
+  Widget build(BuildContext context) => TelegramForm(
+    status: _status,
+    isBotReady: widget.bot.isReady,
+    scopes: _scopes,
+    onScopesChanged: (scopes) => setState(() => _scopes = scopes),
+    onLogIn: _logIn,
+    onCancel: _telegramLogin.cancel,
+    onStartOver: () => setState(() => _status = const LoggedOut()),
+    onShowSample: () => setState(() => _status = LoggedIn.sample()),
+    onToggleSetup: () => setState(() => _showSetup = !_showSetup),
+    setup: _showSetup ? SetupPanel(bot: widget.bot, identity: _identity) : null,
   );
 }

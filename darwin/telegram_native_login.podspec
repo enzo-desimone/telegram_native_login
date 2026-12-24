@@ -1,7 +1,3 @@
-#
-# To learn more about a Podspec see http://guides.cocoapods.org/syntax/podspec.html.
-# Run `pod lib lint telegram_native_login.podspec` to validate before publishing.
-#
 Pod::Spec.new do |s|
   s.name             = 'telegram_native_login'
   s.version          = '0.1.0'
@@ -9,9 +5,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 The iOS and macOS implementation of the telegram_native_login Flutter plugin.
                        DESC
-  s.homepage         = 'https://pub.dev/packages/telegram_native_login'
+  s.homepage         = 'https://github.com/enzo-desimone/telegram_native_login'
   s.license          = { :type => 'MIT', :file => '../LICENSE' }
-  s.author           = 'The telegram_native_login authors'
+  s.author           = { 'Vincenzo De Simone' => 'work@vdes.it' }
   s.source           = { :path => '.' }
   s.source_files     = 'telegram_native_login/Sources/telegram_native_login/**/*.swift'
   s.resource_bundles = {

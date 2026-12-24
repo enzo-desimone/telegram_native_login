@@ -38,6 +38,9 @@ final class TelegramUser {
   final String? username;
 
   /// The profile photo of the user, with [TelegramLoginScope.profile].
+  ///
+  /// Telegram can return the address of a photo that does not load: show
+  /// something else in that case.
   final Uri? photoUrl;
 
   /// The phone number in international format, with [TelegramLoginScope.phone].

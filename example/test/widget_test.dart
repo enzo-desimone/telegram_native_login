@@ -1,51 +1,145 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:telegram_native_login/telegram_native_login.dart';
 import 'package:telegram_native_login/telegram_native_login_platform_interface.dart';
 import 'package:telegram_native_login_example/main.dart';
+import 'package:telegram_native_login_example/src/bot.dart';
+import 'package:telegram_native_login_example/src/punched_tape.dart';
 
 /// Shows how to fake the login in the tests of an app.
 final class FakeTelegramNativeLogin extends TelegramNativeLoginPlatform {
   FakeTelegramNativeLogin(this.onSignIn);
 
   final Future<String> Function() onSignIn;
+  TelegramLoginConfig? config;
 
   @override
-  Future<String> signIn(TelegramLoginConfig config, {String? nonce}) =>
-      onSignIn();
+  Future<String> signIn(TelegramLoginConfig config, {String? nonce}) {
+    this.config = config;
+    return onSignIn();
+  }
 
   @override
   Future<bool> cancel() async => false;
 }
 
+const bot = Bot(
+  clientId: '123456789',
+  loginHost: 'app123456-login.tg.dev',
+  loginPage: 'https://example.com/telegram-login.html',
+);
+
+String idTokenOf(Map<String, Object> claims) =>
+    'e30.${base64Url.encode(utf8.encode(jsonEncode(claims)))}.c2ln';
+
 void main() {
-  testWidgets('shows the user after the login', (tester) async {
-    // The payload is {"sub":"1","name":"Ada","preferred_username":"ada"}.
-    TelegramNativeLoginPlatform.instance = FakeTelegramNativeLogin(
-      () async => 'e30.eyJzdWIiOiIxIiwibmFtZSI6IkFkYSIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkYSJ9.c2ln',
+  testWidgets('prints the user after the login', (tester) async {
+    final login = FakeTelegramNativeLogin(
+      () async => idTokenOf({
+        'sub': '1',
+        'name': 'Dasha K',
+        'preferred_username': 'dasha_k',
+        // Tests have no network: the photo cannot be loaded.
+        'picture': 'https://example.com/dasha.jpg',
+      }),
     );
-    await tester.pumpWidget(const ExampleApp());
+    TelegramNativeLoginPlatform.instance = login;
+    await tester.pumpWidget(const ExampleApp(bot: bot));
+    await tester.tap(find.text('Phone number'));
+    await tester.pump();
     await tester.tap(find.text('Log in with Telegram'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ada'), findsOneWidget);
-    expect(find.text('@ada'), findsOneWidget);
+    expect(login.config?.clientId, '123456789');
+    expect(login.config?.scopes, {TelegramLoginScope.profile});
+    for (final strip in ['Dasha', 'K', '@dasha_k', 'ID 1', 'Not verified']) {
+      expect(find.text(strip), findsOneWidget);
+    }
   });
 
   testWidgets('shows errors, but not cancellations', (tester) async {
     var code = TelegramLoginErrorCode.network;
     TelegramNativeLoginPlatform.instance = FakeTelegramNativeLogin(
-      () async => throw TelegramLoginException(code, 'Something went wrong'),
+      () async => throw TelegramLoginException(code, 'Something went wrong.'),
     );
-    await tester.pumpWidget(const ExampleApp());
+    await tester.pumpWidget(const ExampleApp(bot: bot));
 
     await tester.tap(find.text('Log in with Telegram'));
     await tester.pumpAndSettle();
-    expect(find.text('Something went wrong'), findsOneWidget);
+    expect(find.textContaining('Something went wrong.'), findsOneWidget);
 
     code = TelegramLoginErrorCode.cancelled;
     await tester.tap(find.text('Log in with Telegram'));
     await tester.pumpAndSettle();
-    expect(find.text('Something went wrong'), findsNothing);
+    expect(find.textContaining('Something went wrong.'), findsNothing);
     expect(find.text('Log in with Telegram'), findsOneWidget);
+  });
+
+  testWidgets('shows a sample if there is no bot', (tester) async {
+    await tester.pumpWidget(const ExampleApp(bot: Bot()));
+    await tester.ensureVisible(find.text('Print a sample answer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Print a sample answer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dasha'), findsOneWidget);
+    expect(find.text('Sample'), findsOneWidget);
+  });
+
+  testWidgets('shows what Android and BotFather must agree on', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('telegram_native_login_example/app_identity'),
+      (call) async => {
+        'appId': 'com.example.app',
+        'fingerprints': ['AB:CD'],
+        'isLinkVerified': call.arguments == 'app123456-login.tg.dev',
+      },
+    );
+    await tester.pumpWidget(const ExampleApp(bot: bot));
+    await tester.pumpAndSettle();
+    expect(find.text('Setup details'), findsNothing);
+
+    await tester.tap(find.text('Show setup details'));
+    await tester.pumpAndSettle();
+    for (final value in [
+      '123456789',
+      'https://app123456-login.tg.dev/tglogin',
+      'Verified by Android.',
+      'com.example.app',
+      'AB:CD',
+    ]) {
+      expect(find.text(value), findsOneWidget);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  for (final (name, size, textScale) in const [
+    ('a small phone', Size(280, 560), 1.0),
+    ('a phone with large text', Size(360, 740), 2.0),
+    ('a phone in landscape', Size(740, 360), 1.0),
+    ('a tablet', Size(820, 1180), 1.0),
+    ('a desktop', Size(1920, 1080), 1.0),
+  ]) {
+    testWidgets('fits $name', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(const ExampleApp(bot: Bot()));
+      // Anything that overflows fails the test.
+      await tester.ensureVisible(find.text('Print a sample answer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Print a sample answer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show setup details'));
+      await tester.pumpAndSettle();
+      expect(find.text('Setup details').hitTestable(), findsOneWidget);
+      expect(find.text('Start over').hitTestable(), findsOneWidget);
+    });
+  }
+
+  test('the tape is punched in ITA2', () {
+    expect(ita2('Ré 9y').take(3), [0x0A, 0x04, 0x15]);
   });
 }

@@ -1,0 +1,5 @@
+{
+  "TELEGRAM_CLIENT_ID": "123456789",
+  "TELEGRAM_LOGIN_HOST": "app123456-login.tg.dev",
+  "TELEGRAM_DESKTOP_LOGIN_PAGE": "https://example.com/telegram-login.html"
+}

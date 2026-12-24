@@ -1,0 +1,352 @@
+<!doctype html>
+<!--
+  A login page for Windows and Linux with a style of its own, in Italian, English
+  and Russian. Upload the whole folder to a site with HTTPS.
+
+  To use it for your app, replace the logo, the texts and the links with yours: the
+  name and the logo of VDES are not covered by the license of the plugin.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' https://oauth.telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; form-action 'self' http://127.0.0.1:*; base-uri 'none'"
+    />
+    <title>Telegram login | VDES</title>
+    <link rel="icon" href="logo-light.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: Sora;
+        src: url("fonts/sora-latin.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Manrope;
+        src: url("fonts/manrope-latin.woff2") format("woff2");
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Manrope;
+        src: url("fonts/manrope-cyrillic.woff2") format("woff2");
+        font-weight: 200 800;
+        font-display: swap;
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      :root {
+        color-scheme: light dark;
+        --background: light-dark(oklch(0.99 0.003 250), oklch(0.13 0.022 265));
+        --foreground: light-dark(oklch(0.18 0.025 260), oklch(0.97 0.005 250));
+        --card: light-dark(oklch(1 0 0), oklch(0.17 0.025 265));
+        --muted-foreground: light-dark(oklch(0.48 0.02 258), oklch(0.7 0.02 255));
+        --border: light-dark(oklch(0.9 0.01 255), oklch(1 0 0 / 10%));
+        --primary: light-dark(#0068d6, oklch(from #0073e9 calc(l + 0.12) c h));
+        --primary-foreground: light-dark(oklch(0.99 0.003 250), oklch(0.13 0.022 265));
+        --radius: 15px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      /* One language at a time. English is for every language not listed here. */
+      html:lang(it) :is([lang="en"], [lang="ru"]),
+      html:lang(ru) :is([lang="en"], [lang="it"]),
+      html:not(:lang(it), :lang(ru)) :is([lang="it"], [lang="ru"]) {
+        display: none;
+      }
+      ::selection {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      body {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        justify-items: center;
+        gap: 32px;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 32px 20px;
+        background: var(--background);
+        color: var(--foreground);
+        font:
+          16px/1.6 Manrope,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        box-sizing: border-box;
+        align-self: center;
+        display: grid;
+        justify-items: center;
+        gap: 28px;
+        width: min(100%, 420px);
+        padding: 44px 36px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+        text-align: center;
+      }
+      h1,
+      p {
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font:
+          600 1.625rem/1.2 Sora,
+          Manrope,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.03em;
+      }
+      a {
+        color: inherit;
+        text-decoration-color: color-mix(in oklab, var(--primary) 45%, transparent);
+        text-underline-offset: 4px;
+        border-radius: 4px;
+      }
+      a:hover {
+        color: var(--primary);
+      }
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+      }
+      .logo img {
+        display: block;
+        width: auto;
+        height: 60px;
+      }
+      .message {
+        display: grid;
+        gap: 10px;
+      }
+      .message p,
+      .user span,
+      footer {
+        color: var(--muted-foreground);
+      }
+      .login {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 26px;
+        border: 0;
+        border-radius: var(--radius);
+        background: var(--foreground);
+        color: var(--background);
+        font:
+          600 0.9375rem/1.2 Manrope,
+          system-ui,
+          sans-serif;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+      }
+      .login:hover {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .login svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      .user {
+        display: grid;
+        justify-items: center;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+      }
+      .user:not(:has([data-user]:not([hidden]))) {
+        display: none;
+      }
+      .user strong {
+        font:
+          600 1.125rem/1.4 Sora,
+          Manrope,
+          system-ui,
+          sans-serif;
+      }
+      /* The photo covers the initial, which stays visible if there is no photo. */
+      .avatar {
+        display: grid;
+        margin-bottom: 14px;
+      }
+      .avatar > * {
+        grid-area: 1 / 1;
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+      }
+      .avatar > span {
+        display: grid;
+        place-content: center;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font:
+          600 2.125rem/1 Sora,
+          Manrope,
+          system-ui,
+          sans-serif;
+      }
+      .avatar > img {
+        object-fit: cover;
+      }
+      footer {
+        display: grid;
+        gap: 12px;
+        max-width: 520px;
+        text-align: center;
+        font-size: 0.875rem;
+      }
+      footer b {
+        font-weight: inherit;
+        white-space: nowrap;
+      }
+      footer strong {
+        color: var(--foreground);
+        font-weight: 600;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="logo" href="https://vdes.it/" target="_blank" rel="noopener">
+        <picture>
+          <source srcset="logo-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="logo-light.svg" alt="VDES - Vincenzo De Simone" width="1024" height="575" />
+        </picture>
+      </a>
+
+      <div class="user" data-when="success" hidden>
+        <div class="avatar" aria-hidden="true">
+          <span data-user="initial" hidden></span>
+          <img data-user="photo" alt="" referrerpolicy="no-referrer" hidden />
+        </div>
+        <strong data-user="name" hidden></strong>
+        <span data-user="username" hidden></span>
+        <span data-user="phone" hidden></span>
+      </div>
+
+      <div class="message" role="status">
+        <div class="message" data-when="ready" hidden>
+          <h1>
+            <span lang="it">Accedi con Telegram</span>
+            <span lang="en">Log in with Telegram</span>
+            <span lang="ru">Вход через Telegram</span>
+          </h1>
+          <p>
+            <span lang="it">Conferma l'accesso per continuare nell'app.</span>
+            <span lang="en">Confirm the login to continue in the app.</span>
+            <span lang="ru">Подтвердите вход, чтобы продолжить в приложении.</span>
+          </p>
+        </div>
+        <div class="message" data-when="incomplete" hidden>
+          <h1>
+            <span lang="it">Accesso non completato</span>
+            <span lang="en">Login not completed</span>
+            <span lang="ru">Вход не завершён</span>
+          </h1>
+          <p>
+            <span lang="it">Riprova, oppure torna all'app per annullare.</span>
+            <span lang="en">Try again, or go back to the app to cancel.</span>
+            <span lang="ru"
+              >Попробуйте ещё раз или вернитесь в приложение, чтобы отменить вход.</span
+            >
+          </p>
+        </div>
+        <div class="message" data-when="success" hidden>
+          <h1>
+            <span lang="it">Accesso effettuato</span>
+            <span lang="en">You are logged in</span>
+            <span lang="ru">Вход выполнен</span>
+          </h1>
+          <p>
+            <span lang="it">Puoi chiudere questa pagina e tornare all'app.</span>
+            <span lang="en">You can close this page and go back to the app.</span>
+            <span lang="ru">Можно закрыть эту страницу и вернуться в приложение.</span>
+          </p>
+        </div>
+        <div class="message" data-when="failed" hidden>
+          <h1>
+            <span lang="it">Accesso non riuscito</span>
+            <span lang="en">The login failed</span>
+            <span lang="ru">Не удалось войти</span>
+          </h1>
+          <p>
+            <span lang="it">Chiudi questa pagina e riprova dall'app.</span>
+            <span lang="en">Close this page and try again from the app.</span>
+            <span lang="ru">Закройте эту страницу и повторите вход из приложения.</span>
+          </p>
+        </div>
+        <div class="message" data-when="invalid" hidden>
+          <h1>
+            <span lang="it">Inizia dall'app</span>
+            <span lang="en">Start from the app</span>
+            <span lang="ru">Начните из приложения</span>
+          </h1>
+          <p>
+            <span lang="it">Questa pagina serve per accedere con Telegram: la apre l'app.</span>
+            <span lang="en">This page is for logging in with Telegram: the app opens it.</span>
+            <span lang="ru"
+              >Эта страница нужна для входа через Telegram: её открывает приложение.</span
+            >
+          </p>
+        </div>
+      </div>
+
+      <button class="login" data-when="ready incomplete" data-login hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"
+          />
+        </svg>
+        <span lang="it">Continua con Telegram</span>
+        <span lang="en">Continue with Telegram</span>
+        <span lang="ru">Продолжить с Telegram</span>
+      </button>
+
+      <noscript>Turn on JavaScript to log in.</noscript>
+    </main>
+
+    <footer>
+      <p>
+        <strong>Vincenzo De Simone</strong>,
+        <span lang="it">software, app, <b>e-commerce</b> e automazioni su misura.</span>
+        <span lang="en">custom software, apps, <b>e-commerce</b> and automation.</span>
+        <span lang="ru">ПО, приложения, <b>e-commerce</b> и автоматизация на заказ.</span>
+      </p>
+      <nav aria-label="VDES">
+        <a href="https://vdes.it/" target="_blank" rel="noopener">vdes.it</a>
+        <a href="mailto:work@vdes.it">work@vdes.it</a>
+        <a href="https://github.com/enzo-desimone" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://pub.dev/publishers/vdes.it/packages" target="_blank" rel="noopener"
+          >pub.dev</a
+        >
+        <a href="https://www.linkedin.com/in/enzo-desimone/" target="_blank" rel="noopener"
+          >LinkedIn</a
+        >
+      </nav>
+    </footer>
+
+    <!--
+      data-cfasync="false" keeps Cloudflare's Rocket Loader away from these scripts.
+      Change the number after "v=" when you upgrade the plugin: browsers may keep the
+      old script otherwise.
+    -->
+    <script data-cfasync="false" src="https://oauth.telegram.org/js/telegram-login.js"></script>
+    <script data-cfasync="false" src="page.js"></script>
+    <script data-cfasync="false" src="telegram-login.js?v=1"></script>
+  </body>
+</html>

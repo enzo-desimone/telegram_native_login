@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Livello_1" data-name="Livello 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 575">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #0054fc;
+      }
+      .cls-2 {
+        fill: #f8f9fa;
+      }
+      .cls-3 {
+        stroke: #f8f9fa;
+        stroke-linejoin: round;
+        stroke-width: 20px;
+      }
+      .cls-3, .cls-4 {
+        fill: none;
+        stroke-linecap: round;
+      }
+      .cls-4 {
+        stroke: #0054fc;
+        stroke-width: 21px;
+      }
+    </style>
+  </defs>
+  <polygon class="cls-1" points="24.5 68.5 121 68.5 307 361 436.5 166 532.5 166 297 514.5 24.5 68.5"/>
+  <path class="cls-2" d="M486.5,68h284.5c122.61,0,222,99.39,222,222s-99.39,222-222,222h-420.5l44.5-59.5h376c89.47,0,162-72.53,162-162s-72.53-162-162-162h-323.5l39-60.5Z"/>
+  <path class="cls-3" d="M629.5,258.5l-57,35.5,57,35.5"/>
+  <line class="cls-4" x1="732" y1="231" x2="664" y2="359"/>
+  <path class="cls-3" d="M772.5,258.5l57,35.5-57,35.5"/>
+</svg>

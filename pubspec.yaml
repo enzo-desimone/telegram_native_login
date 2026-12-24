@@ -3,12 +3,18 @@ description: >-
   Log in with Telegram on Android, iOS, macOS, web, Windows and Linux. Native
   Kotlin and Swift flows with PKCE and no third-party SDKs.
 version: 0.1.0
+homepage: https://vdes.it
+repository: https://github.com/enzo-desimone/telegram_native_login
+issue_tracker: https://github.com/enzo-desimone/telegram_native_login/issues
 topics:
   - telegram
   - authentication
   - login
   - oauth
   - openid
+screenshots:
+  - description: The example app on a desktop, with the setup details, and on a phone, after a login.
+    path: example/telegram-native-login.png
 
 environment:
   sdk: ^3.12.0

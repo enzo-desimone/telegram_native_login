@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "dev" "\0"
-            VALUE "FileDescription", "telegram_native_login_example" "\0"
+            VALUE "CompanyName", "VDES" "\0"
+            VALUE "FileDescription", "Telegram Native Login" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "telegram_native_login_example" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 dev. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Vincenzo De Simone (VDES). MIT License." "\0"
             VALUE "OriginalFilename", "telegram_native_login_example.exe" "\0"
-            VALUE "ProductName", "telegram_native_login_example" "\0"
+            VALUE "ProductName", "Telegram Native Login" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

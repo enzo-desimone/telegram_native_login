@@ -6,105 +6,85 @@ import 'dart:math';
 import '../../models/telegram_login_config.dart';
 import '../../models/telegram_login_exception.dart';
 import '../library/library_login_attempt.dart';
-import 'login_page.dart';
 
-/// Serves the login page to the browser and receives the outcome from it.
+/// Receives the outcome of a login from the login page open in the browser.
 ///
-/// It only accepts connections from this computer, and only answers requests
-/// that carry the secret of the current login, which keeps out the other pages
-/// open in the browser.
+/// It only accepts connections from this computer, and only requests that carry
+/// the secret of the current login, which keeps out every other page.
 final class LoopbackLoginServer {
   LoopbackLoginServer._(
-    this._origin,
-    this._config,
-    this._nonce,
+    this._server,
     this._attempt,
-    this._sockets,
+    this._page,
+    this._pageParameters,
   ) {
-    for (final socket in _sockets) {
-      socket.listen((request) => unawaited(_handle(request)));
-    }
+    _server.listen((request) => unawaited(_handle(request)));
   }
 
-  final Uri _origin;
-  final TelegramLoginConfig _config;
-  final String? _nonce;
+  final HttpServer _server;
   final LibraryLoginAttempt _attempt;
-  final List<HttpServer> _sockets;
+  final Uri _page;
+  final Map<String, String> _pageParameters;
   final String _state = _randomToken();
 
-  /// The number of the last page served. Reloading the page serves another one.
-  int _lastPage = 0;
-
-  /// Starts serving [origin]. The browser decides the outcome of [attempt].
+  /// Starts listening for the outcome of [attempt], on a free port.
+  ///
+  /// Throws a [TelegramLoginException] if the system does not allow it.
   static Future<LoopbackLoginServer> start(
-    Uri origin,
-    TelegramLoginConfig config,
-    String? nonce,
-    LibraryLoginAttempt attempt,
-  ) async {
-    final sockets = <HttpServer>[];
+    LibraryLoginAttempt attempt, {
+    required Uri page,
+    Map<String, String> pageParameters = const {},
+  }) async {
     try {
-      sockets.add(
-        await HttpServer.bind(InternetAddress.loopbackIPv4, origin.port),
-      );
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      return LoopbackLoginServer._(server, attempt, page, pageParameters);
     } on SocketException catch (e) {
       throw TelegramLoginException(
         TelegramLoginErrorCode.presentationFailed,
-        'Could not listen to $origin: ${e.osError?.message ?? e.message}',
+        'Could not listen for the outcome of the login: ${e.message}',
       );
     }
-    if (origin.host == 'localhost') {
-      // Browsers may try IPv6 first. Without it they fall back to IPv4.
-      try {
-        sockets.add(
-          await HttpServer.bind(InternetAddress.loopbackIPv6, origin.port),
-        );
-      } on SocketException {
-        // IPv6 is disabled.
-      }
-    }
-    return LoopbackLoginServer._(origin, config, nonce, attempt, sockets);
   }
 
-  /// The address of the login page.
-  Uri get loginUri =>
-      _origin.replace(path: '/', queryParameters: {'state': _state});
+  /// The address that opens the page to log in with [config].
+  Uri loginUri(TelegramLoginConfig config, {String? nonce}) => _pageWith({
+    'client_id': config.clientId,
+    'scope': config.libraryScopes.join(' '),
+    'nonce': ?nonce,
+    'port': '${_server.port}',
+    'state': _state,
+  });
 
-  /// Stops serving, after the responses in progress.
-  Future<void> close() =>
-      Future.wait([for (final socket in _sockets) socket.close()]);
+  /// Stops listening, after the responses in progress.
+  Future<void> close() => _server.close();
+
+  /// The parameters go in the fragment, which browsers do not send to the site.
+  /// `page/telegram-login.js` reads them.
+  Uri _pageWith(Map<String, String> parameters) => _page.replace(
+    fragment: Uri(queryParameters: {..._pageParameters, ...parameters}).query,
+  );
 
   Future<void> _handle(HttpRequest request) async {
-    // The next login may use the same port: do not let the browser reuse a
-    // connection to a server that is gone.
-    final response = request.response..persistentConnection = false;
+    final response = request.response;
     try {
+      final host = request.headers.value(HttpHeaders.hostHeader);
       // The host check defeats DNS rebinding.
-      if (request.headers.value(HttpHeaders.hostHeader) != _origin.authority ||
+      if (host != '${_server.address.address}:${_server.port}' ||
           request.uri.queryParameters['state'] != _state) {
         response.statusCode = HttpStatus.forbidden;
+      } else if (request.method != 'POST') {
+        response.statusCode = HttpStatus.methodNotAllowed;
       } else {
-        switch ((request.method, request.uri.path)) {
-          case ('GET', '/'):
-            _writePage(response);
-          case ('POST', '/result'):
-            final (:idToken, :error) = await _readOutcome(request);
-            response.statusCode = HttpStatus.noContent;
-            // Answer first: ending the attempt stops the server.
-            await response.close();
-            _attempt.complete(idToken: idToken, error: error);
-          case ('POST', '/closed'):
-            response.statusCode = HttpStatus.noContent;
-            await response.close();
-            // When the page is reloaded, the browser requests the new one
-            // before it closes the old one.
-            if (request.uri.queryParameters['page'] == '$_lastPage') {
-              _attempt.cancel('The user closed the login page.');
-            }
-          default:
-            response.statusCode = HttpStatus.notFound;
-        }
+        final form = Uri.splitQueryString(await utf8.decodeStream(request));
+        final idToken = form['id_token'];
+        // Back to the page, which tells the user how it went.
+        final outcome = {'outcome': idToken == null ? 'failed' : 'success'};
+        response
+          ..statusCode = HttpStatus.seeOther
+          ..headers.set(HttpHeaders.locationHeader, '${_pageWith(outcome)}');
+        // Answer first: ending the attempt stops the server.
+        await response.close();
+        _attempt.complete(idToken: idToken, error: form['error']);
       }
     } on FormatException {
       response.statusCode = HttpStatus.badRequest;
@@ -114,29 +94,6 @@ final class LoopbackLoginServer {
       unawaited(response.close().then((_) {}, onError: (_) {}));
     }
   }
-
-  void _writePage(HttpResponse response) {
-    final page = LoginPage(
-      config: _config,
-      nonce: _nonce,
-      state: _state,
-      number: ++_lastPage,
-    );
-    response.headers
-      ..contentType = ContentType.html
-      ..set(HttpHeaders.cacheControlHeader, 'no-store')
-      ..set('Content-Security-Policy', page.contentSecurityPolicy)
-      ..set('X-Content-Type-Options', 'nosniff');
-    response.write(page.html);
-  }
-
-  static Future<({String? idToken, String? error})> _readOutcome(
-    HttpRequest request,
-  ) async => switch (jsonDecode(await utf8.decodeStream(request))) {
-    {'id_token': final String idToken} => (idToken: idToken, error: null),
-    {'error': final String error} => (idToken: null, error: error),
-    _ => throw const FormatException('Unexpected body.'),
-  };
 
   static String _randomToken() {
     final random = Random.secure();

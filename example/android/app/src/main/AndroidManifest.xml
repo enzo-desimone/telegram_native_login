@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="telegram_native_login_example"
+        android:label="Telegram Native Login"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -25,18 +25,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Receives the redirect from Telegram. See the README of the plugin to use an
-             HTTPS link, which is safer than a custom scheme. -->
+        <!-- Receives the redirect from Telegram. build.gradle.kts sets the host. -->
         <activity
             android:name="dev.telegram_native_login.TelegramLoginRedirectActivity"
             android:exported="true">
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:host="login"
-                    android:scheme="telegram-native-login-example" />
+                    android:scheme="https"
+                    android:host="${telegramLoginHost}"
+                    android:pathPrefix="/tglogin" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  The page that logs users in to the app on Windows and Linux.
+
+  Everything here is yours to change. The page shows the elements whose
+  data-when contains its current status:
+
+    ready       The user can log in.
+    incomplete  The user closed Telegram's popup, and can try again.
+    success     The app received the login.
+    failed      The login failed. The app knows why.
+    invalid     The page was not opened by the app.
+
+  After the login, it fills the elements that have data-user with the photo,
+  initial, name, username or phone of the user, and hides the ones that Telegram
+  did not provide. Remove them if you do not want to show the user.
+
+  An element with the class tg-auth-button becomes Telegram's button. To use a
+  button of your own instead, give it the attribute data-login.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://oauth.telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; form-action 'self' http://127.0.0.1:*; base-uri 'none'">
+<title>Log in with Telegram</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --background: light-dark(#f4f4f5, #17212b);
+    --card: light-dark(#fff, #242f3d);
+    --text: light-dark(#17212b, #f5f5f5);
+    --secondary: light-dark(#5b6b7a, #a3b3c2);
+    --accent: #1687d9;
+  }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; box-sizing: border-box; padding: 24px;
+    display: grid; place-content: center;
+    background: var(--background); color: var(--text);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  main {
+    display: grid; gap: 24px; justify-items: center;
+    max-width: 24em; padding: 40px; border-radius: 16px;
+    background: var(--card); text-align: center;
+  }
+  h1, p { margin: 0; }
+  h1 { font-size: 1.5rem; line-height: 1.25; }
+  .user { display: grid; justify-items: center; overflow-wrap: anywhere; }
+  .user:not(:has([data-user]:not([hidden]))) { display: none; }
+  .user strong { font-size: 1.25rem; }
+  .user > span { color: var(--secondary); }
+  /* The photo covers the initial, which stays visible if there is no photo. */
+  .avatar { display: grid; margin-bottom: 12px; }
+  .avatar > * {
+    grid-area: 1 / 1; width: 88px; height: 88px; border-radius: 50%;
+  }
+  .avatar > span {
+    display: grid; place-content: center;
+    background: var(--accent); color: #fff; font-size: 2.25rem; font-weight: 600;
+  }
+  .avatar > img { object-fit: cover; }
+</style>
+</head>
+<body>
+<main>
+  <!-- <img src="logo.svg" alt="My app" height="64"> -->
+  <h1 data-when="ready incomplete invalid" hidden>Log in with Telegram</h1>
+  <h1 data-when="success" hidden>You are logged in</h1>
+  <h1 data-when="failed" hidden>The login failed</h1>
+  <div class="user" data-when="success" hidden>
+    <div class="avatar" aria-hidden="true">
+      <span data-user="initial" hidden></span>
+      <img data-user="photo" alt="" referrerpolicy="no-referrer" hidden>
+    </div>
+    <strong data-user="name" hidden></strong>
+    <span data-user="username" hidden></span>
+    <span data-user="phone" hidden></span>
+  </div>
+  <div role="status">
+    <p data-when="ready" hidden>Log in to continue to the app.</p>
+    <p data-when="incomplete" hidden>The login was not completed. Try again, or go back to the app to cancel.</p>
+    <p data-when="success" hidden>You can close this page and go back to the app.</p>
+    <p data-when="failed" hidden>Close this page and try again from the app.</p>
+    <p data-when="invalid" hidden>Start the login from the app.</p>
+  </div>
+  <button data-when="ready incomplete" hidden class="tg-auth-button">Log in with Telegram</button>
+  <noscript>Turn on JavaScript to log in.</noscript>
+</main>
+<script src="https://oauth.telegram.org/js/telegram-login.js"></script>
+<script src="telegram-login.js"></script>
+</body>
+</html>

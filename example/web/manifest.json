@@ -1,12 +1,12 @@
 {
-    "name": "telegram_native_login_example",
-    "short_name": "telegram_native_login_example",
+    "name": "Telegram Native Login",
+    "short_name": "Native Login",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#FFCD1C",
+    "theme_color": "#FFCD1C",
     "description": "Demonstrates how to use the telegram_native_login plugin.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

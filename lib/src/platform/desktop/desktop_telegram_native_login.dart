@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:meta/meta.dart';
-
+import '../../models/telegram_desktop_config.dart';
 import '../../models/telegram_login_config.dart';
 import '../../models/telegram_login_exception.dart';
 import '../library/library_login_attempt.dart';
@@ -11,17 +10,12 @@ import 'loopback_login_server.dart';
 
 /// Logs in through the system browser on Windows and Linux.
 ///
-/// Telegram has no SDK for these systems, and documents its token endpoint as
-/// requiring a client secret, which an app cannot keep. Its web library does
-/// not need one, so the plugin serves a page that uses it, on the loopback
-/// interface, for as long as the login lasts.
+/// Telegram has no SDK for these systems. It does not redirect to local
+/// addresses, and documents its token endpoint as requiring a client secret,
+/// which an app cannot keep. Its web library needs neither, so the login runs
+/// in a page published by the developer, which hands the outcome to the app over
+/// the loopback interface.
 final class DesktopTelegramNativeLogin extends TelegramNativeLoginPlatform {
-  /// Creates an implementation that shows the login page with [_openBrowser].
-  DesktopTelegramNativeLogin({
-    @visibleForTesting this._openBrowser = _openSystemBrowser,
-  });
-
-  final Future<void> Function(Uri uri) _openBrowser;
   LibraryLoginAttempt? _attempt;
 
   /// Makes this the implementation in use. Called by Flutter.
@@ -32,12 +26,22 @@ final class DesktopTelegramNativeLogin extends TelegramNativeLoginPlatform {
   @override
   Future<String> signIn(TelegramLoginConfig config, {String? nonce}) async {
     config.checkClientId();
-    final origin = config.requireLoopbackOrigin();
+    final (desktop, page) = config.requireDesktop();
     final attempt = _attempt = LibraryLoginAttempt();
     LoopbackLoginServer? server;
     try {
-      server = await LoopbackLoginServer.start(origin, config, nonce, attempt);
-      if (!attempt.isDone) await _openBrowser(server.loginUri);
+      server = await LoopbackLoginServer.start(
+        attempt,
+        page: page,
+        pageParameters: desktop.pageParameters,
+      );
+      if (!attempt.isDone) {
+        final uri = server.loginUri(config, nonce: nonce);
+        // Not awaited: it may only complete when the browser is closed.
+        unawaited(
+          _present(desktop.openBrowser ?? _openSystemBrowser, uri, attempt),
+        );
+      }
       return await attempt.idToken;
     } finally {
       _attempt = null;
@@ -48,18 +52,28 @@ final class DesktopTelegramNativeLogin extends TelegramNativeLoginPlatform {
   @override
   Future<bool> cancel() async => _attempt?.cancel() ?? false;
 
+  static Future<void> _present(
+    TelegramBrowserOpener openBrowser,
+    Uri uri,
+    LibraryLoginAttempt attempt,
+  ) async {
+    try {
+      await openBrowser(uri);
+    } on Object catch (e) {
+      attempt.fail(
+        TelegramLoginException(
+          TelegramLoginErrorCode.presentationFailed,
+          'Could not open the browser: $e',
+        ),
+      );
+    }
+  }
+
   static Future<void> _openSystemBrowser(Uri uri) async {
     // Neither command goes through a shell, so the URI needs no escaping.
     final (command, arguments) = Platform.isWindows
         ? ('rundll32.exe', ['url.dll,FileProtocolHandler', '$uri'])
         : ('xdg-open', ['$uri']);
-    try {
-      await Process.start(command, arguments, mode: ProcessStartMode.detached);
-    } on ProcessException catch (e) {
-      throw TelegramLoginException(
-        TelegramLoginErrorCode.presentationFailed,
-        'Could not open the browser with $command: ${e.message}',
-      );
-    }
+    await Process.start(command, arguments, mode: ProcessStartMode.detached);
   }
 }

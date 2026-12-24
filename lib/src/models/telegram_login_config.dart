@@ -1,3 +1,4 @@
+import 'telegram_desktop_config.dart';
 import 'telegram_login_exception.dart';
 import 'telegram_login_scope.dart';
 
@@ -14,29 +15,26 @@ import 'telegram_login_scope.dart';
 /// | Android        | [redirectUri]                                |
 /// | iOS, macOS     | [redirectUri], optionally [callbackScheme]   |
 /// | Web            | Nothing else                                 |
-/// | Windows, Linux | [loopbackOrigin]                             |
+/// | Windows, Linux | [desktop]                                    |
 final class TelegramLoginConfig {
   /// Creates a configuration.
   const TelegramLoginConfig({
     required this.clientId,
     this.redirectUri,
     this.callbackScheme,
-    this.loopbackOrigin,
+    this.desktop,
     this.scopes = const {TelegramLoginScope.profile},
   });
 
   /// The client ID of the bot.
   final String clientId;
 
-  /// Where Telegram sends the user back to on Android, iOS and macOS, exactly
-  /// as it is registered.
+  /// Where Telegram sends the user back to on Android, iOS and macOS.
   ///
-  /// Either the HTTPS link that Telegram provides, for example
-  /// `https://app123456-login.tg.dev/tglogin`, or a link with a custom scheme,
-  /// for example `myapp://telegram-login`.
-  ///
-  /// Prefer the HTTPS link: the operating system verifies that it belongs to
-  /// the app, while any app can claim a custom scheme.
+  /// It is a link on the login domain that BotFather gives to the app, for
+  /// example `https://app123456-login.tg.dev/tglogin`. The operating system
+  /// verifies that the domain belongs to the app, so that no other app can
+  /// intercept the login.
   final String? redirectUri;
 
   /// The custom scheme, for example `myapp`, that ends the browser login on
@@ -46,12 +44,8 @@ final class TelegramLoginConfig {
   /// logins that happen in the Telegram app, do not use it.
   final String? callbackScheme;
 
-  /// The local origin that serves the login page on Windows and Linux, for
-  /// example `http://localhost:53682`.
-  ///
-  /// Choose a free port and register the origin among the allowed URLs of the
-  /// bot. The plugin listens to it only while a login is in progress.
-  final String? loopbackOrigin;
+  /// How users log in on Windows and Linux.
+  final TelegramDesktopConfig? desktop;
 
   /// What to ask the user for.
   ///
@@ -92,26 +86,26 @@ extension TelegramLoginConfigValidation on TelegramLoginConfig {
     return value;
   }
 
-  /// Returns the loopback origin, or throws if it cannot work.
-  Uri requireLoopbackOrigin() {
-    final value = loopbackOrigin;
-    if (value == null) {
-      throw _invalid('loopbackOrigin is required on this platform.');
+  /// Returns the desktop configuration and the address of its login page, or
+  /// throws if they cannot work.
+  (TelegramDesktopConfig, Uri) requireDesktop() {
+    final desktop = this.desktop;
+    if (desktop == null) {
+      throw _invalid('desktop is required on this platform.');
     }
-    final uri = Uri.tryParse(value);
-    if (uri == null ||
-        !uri.isScheme('http') ||
-        !const {'localhost', '127.0.0.1'}.contains(uri.host) ||
-        !uri.hasPort ||
-        !const {'', '/'}.contains(uri.path) ||
-        uri.hasQuery ||
-        uri.hasFragment) {
+    final page = Uri.tryParse(desktop.loginPage);
+    if (page == null ||
+        !page.isScheme('https') ||
+        page.host.isEmpty ||
+        page.hasQuery ||
+        page.hasFragment) {
       throw _invalid(
-        'loopbackOrigin must look like "http://localhost:53682", '
-        'but it is "$value".',
+        'desktop.loginPage must look like '
+        '"https://example.com/telegram-login.html", '
+        'but it is "${desktop.loginPage}".',
       );
     }
-    return uri;
+    return (desktop, page);
   }
 
   static TelegramLoginException _invalid(String message) =>

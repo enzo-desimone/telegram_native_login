@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 575" width="1024" height="575">
+  <!-- Monogram V (Blue) -->
+  <polygon points="24.5,68.5 121,68.5 307,361 436.5,166 532.5,166 297,514.5" fill="#0054FC" />
+  <!-- Monogram D (Black) -->
+  <path d="M 486.5,68 L 771,68 A 222,222 0 0,1 771,512 L 350.5,512 L 395,452.5 L 771,452.5 A 162,162 0 0,0 771,128.5 L 447.5,128.5 Z" fill="#121113" />
+  <!-- Code Icon: Left Chevron < -->
+  <path d="M 629.5,258.5 L 572.5,294 L 629.5,329.5" fill="none" stroke="#121113" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Code Icon: Slash / -->
+  <line x1="732" y1="231" x2="664" y2="359" stroke="#0054FC" stroke-width="21" stroke-linecap="round" />
+  <!-- Code Icon: Right Chevron > -->
+  <path d="M 772.5,258.5 L 829.5,294 L 772.5,329.5" fill="none" stroke="#121113" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
