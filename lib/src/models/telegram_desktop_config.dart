@@ -5,7 +5,8 @@ typedef TelegramBrowserOpener = Future<void> Function(Uri uri);
 ///
 /// Telegram cannot redirect to an app on these systems. The login happens in
 /// the browser instead, on a page of yours that hands the outcome to the app.
-/// The README explains how to create it, publish it, and customize it.
+/// The README explains how to create it, and `doc/login-page.md` how to customize
+/// it or write your own.
 final class TelegramDesktopConfig {
   /// Creates a configuration.
   const TelegramDesktopConfig({

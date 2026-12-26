@@ -52,6 +52,9 @@ final class TelegramNativeLogin {
   ///
   /// Throws a [TelegramLoginException] if the login does not succeed, including
   /// when the user cancels it. Only one login can be in progress at a time.
+  ///
+  /// A login does not survive the app: if the system closes it while the user is
+  /// in Telegram, they have to start again.
   Future<TelegramLoginResult> signIn({String? nonce}) async {
     if (_isSigningIn) {
       throw const TelegramLoginException(
