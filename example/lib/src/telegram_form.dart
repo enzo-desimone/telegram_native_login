@@ -764,7 +764,15 @@ String get _waitingHint => kIsWeb
         _ => 'Finish in Telegram: you come back here on your own.',
       };
 
+bool get _isApple =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS);
+
 String _adviceFor(TelegramLoginErrorCode code) => switch (code) {
+  TelegramLoginErrorCode.invalidConfiguration when _isApple =>
+    '\nCheck the associated domains in Xcode. If they are right, wait a minute '
+        'and try again: the system may still be downloading them.',
   TelegramLoginErrorCode.network => '\nCheck your connection and try again.',
   TelegramLoginErrorCode.server ||
   TelegramLoginErrorCode.invalidConfiguration =>

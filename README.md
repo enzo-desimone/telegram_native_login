@@ -1,7 +1,7 @@
 # 📨 Telegram Native Login
 
 <p align="center">
-  <img src="example/cover.png" alt="Telegram Native Login, for Android, iOS, macOS, Web, Windows and Linux: await telegramLogin.signIn() prints Hello, Dasha K!" width="820" />
+  <img src="https://raw.githubusercontent.com/enzo-desimone/telegram_native_login/main/example/cover.png" alt="Telegram Native Login, for Android, iOS, macOS, Web, Windows and Linux: await telegramLogin.signIn() prints Hello, Dasha K!" width="820" />
 </p>
 
 <p align="center">
@@ -224,7 +224,7 @@ void main() {
 
 **On Android, a web page opens instead of the app.** The link is not verified. Check that BotFather has the fingerprint of the certificate that signed _this_ build, then install the app again. `adb shell pm get-app-links <package name>` must say `verified`.
 
-**On iOS or macOS, the error mentions associated domains.** The `webcredentials` entry is missing, it has the login domain of Android, or Apple still has an old copy of the association: `https://app-site-association.cdn-apple.com/a/v1/<login domain>` must show your Team ID and bundle ID. During development, add `?mode=developer` to the entries, and turn on **Associated Domains Development** in the developer settings of the device (on a Mac, run `swcutil developer-mode -e true`).
+**On iOS or macOS, the error mentions associated domains.** The `webcredentials` entry is missing, or it has the login domain of Android. If it is right, the device may still be downloading the association: try again after a minute, or delete the app and install it again. `https://app-site-association.cdn-apple.com/a/v1/<login domain>` must show your Team ID and bundle ID.
 
 **On iOS, Telegram opens but the app does not receive the login.** Check the `applinks` entry. If other code intercepts URLs before Flutter, pass them to `telegramLogin.handleRedirect(uri)`.
 
@@ -232,7 +232,7 @@ void main() {
 
 ## 📟 Example App
 
-The [example](example) comes with a demo bot: on Windows and Linux you can log in right away. With your own bot it runs on every platform, and shows what to register in BotFather, ready to copy.
+The [example](example) comes with a demo bot: on Windows and Linux you can log in right away. With your own bot you can log in on every platform, and the example shows what to register in BotFather, ready to copy.
 
 ---
 

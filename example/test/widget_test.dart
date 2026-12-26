@@ -38,6 +38,22 @@ String idTokenOf(Map<String, Object> claims) =>
     'e30.${base64Url.encode(utf8.encode(jsonEncode(claims)))}.c2ln';
 
 void main() {
+  for (final path in const [
+    'ios/Runner/Runner.entitlements',
+    'macos/Runner/DebugProfile.entitlements',
+    'macos/Runner/Release.entitlements',
+  ]) {
+    test('$path has the login domain of the bot', () {
+      final entitlements = File(path).readAsStringSync();
+      for (final service in ['applinks', 'webcredentials']) {
+        expect(
+          entitlements,
+          contains('<string>$service:${demoBot.appleLoginHost}</string>'),
+        );
+      }
+    });
+  }
+
   test('the Android manifest has the login domain of the bot', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml');
     expect(

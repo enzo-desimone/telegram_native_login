@@ -5,7 +5,7 @@ A telegram form from the days of the teleprinter: log in, and Telegram's answer 
 **👉 [Try it in your browser](https://vdes.it/telegram-native-login/demo/)**, with nothing to install.
 
 <p align="center">
-  <img src="telegram-native-login.png" alt="The example on a desktop, with the setup details, and on a phone, after a login" width="820" />
+  <img src="https://raw.githubusercontent.com/enzo-desimone/telegram_native_login/main/example/telegram-native-login.png" alt="The example on a desktop, with the setup details, and on a phone, after a login" width="820" />
 </p>
 
 ---
@@ -20,7 +20,7 @@ flutter run
 
 The example comes with the demo bot of VDES. On **Windows and Linux** you can log in right away.
 
-On the other platforms the app opens, but Telegram only accepts the apps and the pages that are registered: Android checks the certificate that signed the app, iOS and macOS your Apple team, and the web the address of the page. There, use your own bot.
+On the other platforms, Telegram only accepts the apps and the pages that are registered: Android checks the certificate that signed the app, iOS and macOS your Apple team, and the web the address of the page. There, use your own bot. On iOS and macOS you also need your own team to build the app.
 
 ---
 
@@ -40,7 +40,7 @@ On the other platforms the app opens, but Telegram only accepts the apps and the
 Then, depending on the platform:
 
 - **Android**: write your `androidLoginHost` in [`AndroidManifest.xml`](android/app/src/main/AndroidManifest.xml) too, as the `android:host` of the login link.
-- **iOS, macOS**: open `Runner.xcworkspace`, in `ios/` or `macos/`, with Xcode. In **Signing & Capabilities** choose your team, and add the [associated domains](../README.md#ios-and-macos). If the bundle ID is not available, choose another one.
+- **iOS, macOS**: open `Runner.xcworkspace`, in `ios/` or `macos/`, with Xcode. In **Signing & Capabilities** choose your team and another bundle ID, then replace the login domain in the [associated domains](../README.md#ios-and-macos) with your `appleLoginHost`.
 - **Linux**: install the [requirements of Flutter](https://docs.flutter.dev/platform-integration/linux/setup). The login page opens with `xdg-open`.
 - **Web**: BotFather does not accept local addresses. Publish the app on a site with HTTPS, for instance at `https://example.com/demo/`:
 
