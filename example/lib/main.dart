@@ -10,8 +10,8 @@ import 'src/login_status.dart';
 import 'src/setup_panel.dart';
 import 'src/telegram_form.dart';
 
-/// Run the example with your own bot. Copy `bot.sample.json` to `bot.json`,
-/// write your values in it, and:
+/// Run the example with the demo bot, or write the values of yours in
+/// `bot.json`:
 ///
 /// ```sh
 /// flutter run --dart-define-from-file=bot.json

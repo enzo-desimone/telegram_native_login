@@ -381,8 +381,8 @@ class _Message extends StatelessWidget {
       LoggedOut() when !isBotReady => (
         const [PrintedLine.large('No bot yet')],
         _Paragraph(
-          'Put the values of your bot in bot.json, as shown in the README. '
-          'Without a bot, you can still see how an answer looks.',
+          'Run the app with --dart-define-from-file=bot.json, as shown in the '
+          'README. Without a bot, you can still see how an answer looks.',
           action: OutlinedButton(
             onPressed: onShowSample,
             child: const Text('Print a sample answer'),

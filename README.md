@@ -232,7 +232,7 @@ void main() {
 
 ## 📟 Example App
 
-The [example](example) runs on every platform with your own bot, and shows what to register in BotFather, ready to copy.
+The [example](example) comes with a demo bot: on Windows and Linux you can log in right away. With your own bot it runs on every platform, and shows what to register in BotFather, ready to copy.
 
 ---
 

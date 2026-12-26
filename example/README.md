@@ -10,11 +10,23 @@ A telegram form from the days of the teleprinter: log in, and Telegram's answer 
 
 ---
 
-## 🚀 Run it with your bot
+## 🚀 Run it
 
-You need Flutter 3.47 or later.
+You need Flutter 3.47 or later. From this folder:
 
-1. Copy `bot.sample.json` to `bot.json`, which Git ignores, and write the values of your bot in it:
+```bash
+flutter run --dart-define-from-file=bot.json
+```
+
+[`bot.json`](bot.json) contains the demo bot of VDES. On **Windows and Linux** you can log in right away.
+
+On the other platforms the app opens, but Telegram only accepts the apps and the pages that are registered: Android checks the certificate that signed the app, iOS and macOS your Apple team, and the web the address of the page. There, use your own bot.
+
+---
+
+## 🤖 Use your bot
+
+1. Replace the values in `bot.json`. None of them is a secret:
 
    | Value                         | Used by             | What it is                                                    |
    | ----------------------------- | ------------------- | ------------------------------------------------------------- |
@@ -23,11 +35,7 @@ You need Flutter 3.47 or later.
    | `TELEGRAM_APPLE_LOGIN_HOST`   | iOS, macOS          | The login domain that BotFather gives to your Apple app       |
    | `TELEGRAM_DESKTOP_LOGIN_PAGE` | Windows, Linux      | The address of [your login page](../README.md#windows-and-linux) |
 
-2. Run the app:
-
-   ```bash
-   flutter run --dart-define-from-file=bot.json
-   ```
+2. Run the app with the command above.
 
 3. Press **Show setup details**, and register in BotFather the values that it shows for this build.
 

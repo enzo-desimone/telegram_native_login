@@ -46,6 +46,3 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
-
-# The values of your bot. Start from bot.sample.json.
-/bot.json
