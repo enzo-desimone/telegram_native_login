@@ -69,7 +69,7 @@ class SetupPanel extends StatelessWidget {
             ? 'App Link'
             : 'Universal Link',
         bot.loginHost.isEmpty ? '' : bot.redirectUri,
-        ifEmpty: 'Set ${Bot.loginHostKey}',
+        ifEmpty: 'Set ${bot.loginHostKey}',
         note: switch (identity.isLinkVerified) {
           true => 'Verified by Android.',
           false =>
@@ -130,13 +130,16 @@ class SetupPanel extends StatelessWidget {
 
   String get _dartConfiguration {
     String or(String value, String sample) => value.isEmpty ? sample : value;
-    final host = or(bot.loginHost, 'app123456-login.tg.dev');
+    final android = or(bot.androidLoginHost, 'app123456-login.tg.dev');
+    final apple = or(bot.appleLoginHost, 'app654321-login.tg.dev');
     return '''
-const telegramLogin = TelegramNativeLogin(
+final telegramLogin = TelegramNativeLogin(
   TelegramLoginConfig(
     clientId: '${or(bot.clientId, '123456789')}',
-    redirectUri: 'https://$host/tglogin',
-    desktop: TelegramDesktopConfig(
+    redirectUri: defaultTargetPlatform == TargetPlatform.android
+        ? 'https://$android/tglogin'
+        : 'https://$apple/tglogin',
+    desktop: const TelegramDesktopConfig(
       loginPage: '${or(bot.loginPage, 'https://example.com/telegram-login.html')}',
     ),
   ),

@@ -35,6 +35,9 @@ final class TelegramLoginConfig {
   /// example `https://app123456-login.tg.dev/tglogin`. The operating system
   /// verifies that the domain belongs to the app, so that no other app can
   /// intercept the login.
+  ///
+  /// Every app has its own domain: the one of the Android app does not work on
+  /// iOS and macOS, nor the other way around.
   final String? redirectUri;
 
   /// The custom scheme, for example `myapp`, that ends the browser login on

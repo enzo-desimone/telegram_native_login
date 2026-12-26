@@ -33,7 +33,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["telegramLoginHost"] =
-            dartDefines["TELEGRAM_LOGIN_HOST"] ?: "app123456-login.tg.dev"
+            dartDefines["TELEGRAM_ANDROID_LOGIN_HOST"] ?: "app123456-login.tg.dev"
     }
 
     buildTypes {

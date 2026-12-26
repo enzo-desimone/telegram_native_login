@@ -61,7 +61,7 @@ Open [@BotFather](https://t.me/botfather), choose your bot, and go to **Bot Sett
 | Web            | The exact address of the page where users log in                      |
 | Windows, Linux | The exact address of [your login page](#windows-and-linux)            |
 
-For mobile apps, BotFather gives you a **login domain** such as `app123456-login.tg.dev`. Replace the one in the examples with yours.
+BotFather gives every app you register its own **login domain**: one for Android, and another one for iOS and macOS. In this page, `app123456-login.tg.dev` is the one for Android, and `app654321-login.tg.dev` the one for iOS and macOS. Replace them with yours.
 
 ### 3. Set up your platforms
 
@@ -72,19 +72,22 @@ For mobile apps, BotFather gives you a **login domain** such as `app123456-login
 One configuration serves all the platforms: each one reads what it needs.
 
 ```dart
+import 'package:flutter/foundation.dart';
 import 'package:telegram_native_login/telegram_native_login.dart';
 
-const telegramLogin = TelegramNativeLogin(
+final telegramLogin = TelegramNativeLogin(
   TelegramLoginConfig(
     clientId: '123456789',
-    // Android, iOS and macOS.
-    redirectUri: 'https://app123456-login.tg.dev/tglogin',
+    // Android, or iOS and macOS: each with its own login domain.
+    redirectUri: defaultTargetPlatform == TargetPlatform.android
+        ? 'https://app123456-login.tg.dev/tglogin'
+        : 'https://app654321-login.tg.dev/tglogin',
     // Windows and Linux.
-    desktop: TelegramDesktopConfig(
+    desktop: const TelegramDesktopConfig(
       loginPage: 'https://example.com/telegram-login.html',
     ),
     // What to ask for: profile, phone, botAccess.
-    scopes: {TelegramLoginScope.profile, TelegramLoginScope.phone},
+    scopes: const {TelegramLoginScope.profile, TelegramLoginScope.phone},
   ),
 );
 
@@ -112,7 +115,7 @@ Every option, field and error code is in the [API reference](https://pub.dev/doc
 
 ### Android
 
-Add this to `android/app/src/main/AndroidManifest.xml`, inside `<application>`, with your login domain:
+Add this to `android/app/src/main/AndroidManifest.xml`, inside `<application>`, with the login domain of your Android app:
 
 ```xml
 <activity
@@ -134,11 +137,11 @@ To get the fingerprints to register, run `./gradlew signingReport` in `android/`
 
 ### iOS and macOS
 
-In Xcode, open **Signing & Capabilities** and add **Associated Domains**, which requires a paid Apple Developer membership. Then add these entries:
+In Xcode, open **Signing & Capabilities** and add **Associated Domains**, which requires a paid Apple Developer membership. Then add these entries, with the login domain of your Apple app:
 
 ```text
-applinks:app123456-login.tg.dev
-webcredentials:app123456-login.tg.dev
+applinks:app654321-login.tg.dev
+webcredentials:app654321-login.tg.dev
 ```
 
 macOS only needs the second one. It also needs to connect to the internet: add this to both `DebugProfile.entitlements` and `Release.entitlements`, in `macos/Runner/`:
@@ -221,7 +224,7 @@ void main() {
 
 **On Android, a web page opens instead of the app.** The link is not verified. Check that BotFather has the fingerprint of the certificate that signed _this_ build, then install the app again. `adb shell pm get-app-links <package name>` must say `verified`.
 
-**On iOS or macOS, the error mentions associated domains.** The `webcredentials` entry is missing, or Apple still has an old copy of the association. During development, add `?mode=developer` to the entries, and turn on **Associated Domains Development** in the developer settings of the device (on a Mac, run `swcutil developer-mode -e true`).
+**On iOS or macOS, the error mentions associated domains.** The `webcredentials` entry is missing, it has the login domain of Android, or Apple still has an old copy of the association: `https://app-site-association.cdn-apple.com/a/v1/<login domain>` must show your Team ID and bundle ID. During development, add `?mode=developer` to the entries, and turn on **Associated Domains Development** in the developer settings of the device (on a Mac, run `swcutil developer-mode -e true`).
 
 **On iOS, Telegram opens but the app does not receive the login.** Check the `applinks` entry. If other code intercepts URLs before Flutter, pass them to `telegramLogin.handleRedirect(uri)`.
 

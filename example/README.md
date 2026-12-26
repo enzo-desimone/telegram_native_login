@@ -19,7 +19,8 @@ You need Flutter 3.47 or later.
    | Value                         | Used by             | What it is                                                    |
    | ----------------------------- | ------------------- | ------------------------------------------------------------- |
    | `TELEGRAM_CLIENT_ID`          | All                 | The client ID that BotFather gives you                        |
-   | `TELEGRAM_LOGIN_HOST`         | Android, iOS, macOS | The login domain that BotFather gives you for mobile apps     |
+   | `TELEGRAM_ANDROID_LOGIN_HOST` | Android             | The login domain that BotFather gives to your Android app     |
+   | `TELEGRAM_APPLE_LOGIN_HOST`   | iOS, macOS          | The login domain that BotFather gives to your Apple app       |
    | `TELEGRAM_DESKTOP_LOGIN_PAGE` | Windows, Linux      | The address of [your login page](../README.md#windows-and-linux) |
 
 2. Run the app:

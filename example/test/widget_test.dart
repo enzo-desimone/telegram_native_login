@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:telegram_native_login/telegram_native_login.dart';
@@ -27,7 +28,8 @@ final class FakeTelegramNativeLogin extends TelegramNativeLoginPlatform {
 
 const bot = Bot(
   clientId: '123456789',
-  loginHost: 'app123456-login.tg.dev',
+  androidLoginHost: 'app123456-login.tg.dev',
+  appleLoginHost: 'app654321-login.tg.dev',
   loginPage: 'https://example.com/telegram-login.html',
 );
 
@@ -112,6 +114,33 @@ void main() {
       expect(find.text(value), findsOneWidget);
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets(
+    'uses the login domain of the app it runs in',
+    (tester) async {
+      final login = FakeTelegramNativeLogin(
+        () async => idTokenOf({'sub': '1'}),
+      );
+      TelegramNativeLoginPlatform.instance = login;
+      await tester.pumpWidget(const ExampleApp(bot: bot));
+      await tester.tap(find.text('Log in with Telegram'));
+      await tester.pumpAndSettle();
+
+      final host = defaultTargetPlatform == TargetPlatform.android
+          ? 'app123456-login.tg.dev'
+          : 'app654321-login.tg.dev';
+      expect(login.config?.redirectUri, 'https://$host/tglogin');
+
+      await tester.tap(find.text('Show setup details'));
+      await tester.pumpAndSettle();
+      expect(find.text('https://$host/tglogin'), findsOneWidget);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    }),
+  );
 
   for (final (name, size, textScale) in const [
     ('a small phone', Size(280, 560), 1.0),
