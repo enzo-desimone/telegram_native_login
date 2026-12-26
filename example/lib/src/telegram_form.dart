@@ -14,7 +14,6 @@ import 'punched_tape.dart';
 class TelegramForm extends StatelessWidget {
   const TelegramForm({
     required this.status,
-    required this.isBotReady,
     required this.scopes,
     required this.onScopesChanged,
     required this.onLogIn,
@@ -27,7 +26,6 @@ class TelegramForm extends StatelessWidget {
   });
 
   final LoginStatus status;
-  final bool isBotReady;
   final Set<TelegramLoginScope> scopes;
   final ValueChanged<Set<TelegramLoginScope>> onScopesChanged;
   final VoidCallback onLogIn;
@@ -113,7 +111,6 @@ class TelegramForm extends StatelessWidget {
                   child: _Message(
                     metrics: metrics,
                     status: status,
-                    isBotReady: isBotReady,
                     onShowSample: onShowSample,
                   ),
                 ),
@@ -137,11 +134,8 @@ class TelegramForm extends StatelessWidget {
     final (label, icon, onPressed) = switch (status) {
       WaitingForTelegram() => ('Cancel', null, onCancel),
       LoggedIn() => ('Start over', null, onStartOver),
-      LoggedOut() || LoginFailed() => (
-        'Log in with Telegram',
-        Icons.telegram,
-        isBotReady ? onLogIn : null,
-      ),
+      LoggedOut() ||
+      LoginFailed() => ('Log in with Telegram', Icons.telegram, onLogIn),
     };
     final mainButton = _BlockButton(
       label: label,
@@ -366,32 +360,25 @@ class _Message extends StatelessWidget {
   const _Message({
     required this.metrics,
     required this.status,
-    required this.isBotReady,
     required this.onShowSample,
   });
 
   final FormMetrics metrics;
   final LoginStatus status;
-  final bool isBotReady;
   final VoidCallback onShowSample;
 
   @override
   Widget build(BuildContext context) {
     final (List<PrintedLine> lines, Widget details) = switch (status) {
-      LoggedOut() when !isBotReady => (
-        const [PrintedLine.large('No bot yet')],
+      LoggedOut() => (
+        const [PrintedLine.large('Your name goes here')],
         _Paragraph(
-          'Run the app with --dart-define-from-file=bot.json, as shown in the '
-          'README. Without a bot, you can still see how an answer looks.',
+          'Log in to print Telegram\'s answer.',
           action: OutlinedButton(
             onPressed: onShowSample,
             child: const Text('Print a sample answer'),
           ),
         ),
-      ),
-      LoggedOut() => (
-        const [PrintedLine.large('Your name goes here')],
-        const _Paragraph('Log in to print Telegram\'s answer.'),
       ),
       WaitingForTelegram() => (
         const [PrintedLine.large('Waiting for Telegram')],

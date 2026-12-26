@@ -10,13 +10,8 @@ import 'src/login_status.dart';
 import 'src/setup_panel.dart';
 import 'src/telegram_form.dart';
 
-/// Run the example with the demo bot, or write the values of yours in
-/// `bot.json`:
-///
-/// ```sh
-/// flutter run --dart-define-from-file=bot.json
-/// ```
-void main() => runApp(const ExampleApp(bot: Bot.fromEnvironment()));
+/// The example logs in with [demoBot]. To use your bot, change its values.
+void main() => runApp(const ExampleApp());
 
 /// One configuration for all the platforms: each one reads what it needs.
 TelegramNativeLogin telegramLogin(Bot bot, Set<TelegramLoginScope> scopes) =>
@@ -32,7 +27,7 @@ TelegramNativeLogin telegramLogin(Bot bot, Set<TelegramLoginScope> scopes) =>
     );
 
 class ExampleApp extends StatelessWidget {
-  const ExampleApp({required this.bot, super.key});
+  const ExampleApp({this.bot = demoBot, super.key});
 
   final Bot bot;
 
@@ -100,7 +95,6 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) => TelegramForm(
     status: _status,
-    isBotReady: widget.bot.isReady,
     scopes: _scopes,
     onScopesChanged: (scopes) => setState(() => _scopes = scopes),
     onLogIn: _logIn,

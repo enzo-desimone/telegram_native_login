@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -37,6 +38,14 @@ String idTokenOf(Map<String, Object> claims) =>
     'e30.${base64Url.encode(utf8.encode(jsonEncode(claims)))}.c2ln';
 
 void main() {
+  test('the Android manifest has the login domain of the bot', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml');
+    expect(
+      manifest.readAsStringSync(),
+      contains('android:host="${demoBot.androidLoginHost}"'),
+    );
+  });
+
   testWidgets('prints the user after the login', (tester) async {
     final login = FakeTelegramNativeLogin(
       () async => idTokenOf({
@@ -79,8 +88,8 @@ void main() {
     expect(find.text('Log in with Telegram'), findsOneWidget);
   });
 
-  testWidgets('shows a sample if there is no bot', (tester) async {
-    await tester.pumpWidget(const ExampleApp(bot: Bot()));
+  testWidgets('shows a sample without a login', (tester) async {
+    await tester.pumpWidget(const ExampleApp(bot: bot));
     await tester.ensureVisible(find.text('Print a sample answer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Print a sample answer'));
@@ -155,7 +164,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const ExampleApp(bot: Bot()));
+      await tester.pumpWidget(const ExampleApp());
       // Anything that overflows fails the test.
       await tester.ensureVisible(find.text('Print a sample answer'));
       await tester.pumpAndSettle();

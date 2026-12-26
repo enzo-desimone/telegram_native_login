@@ -25,7 +25,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Receives the redirect from Telegram. build.gradle.kts sets the host. -->
+        <!-- Receives the redirect from Telegram. The host is the androidLoginHost of bot.dart. -->
         <activity
             android:name="dev.telegram_native_login.TelegramLoginRedirectActivity"
             android:exported="true">
@@ -35,7 +35,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="${telegramLoginHost}"
+                    android:host="app1529727632-login.tg.dev"
                     android:pathPrefix="/tglogin" />
             </intent-filter>
         </activity>

@@ -15,10 +15,10 @@ A telegram form from the days of the teleprinter: log in, and Telegram's answer 
 You need Flutter 3.47 or later. From this folder:
 
 ```bash
-flutter run --dart-define-from-file=bot.json
+flutter run
 ```
 
-[`bot.json`](bot.json) contains the demo bot of VDES. On **Windows and Linux** you can log in right away.
+The example comes with the demo bot of VDES. On **Windows and Linux** you can log in right away.
 
 On the other platforms the app opens, but Telegram only accepts the apps and the pages that are registered: Android checks the certificate that signed the app, iOS and macOS your Apple team, and the web the address of the page. There, use your own bot.
 
@@ -26,28 +26,26 @@ On the other platforms the app opens, but Telegram only accepts the apps and the
 
 ## 🤖 Use your bot
 
-1. Replace the values in `bot.json`. None of them is a secret:
+1. Replace the values of `demoBot`, in [`lib/src/bot.dart`](lib/src/bot.dart). None of them is a secret:
 
-   | Value                         | Used by             | What it is                                                    |
-   | ----------------------------- | ------------------- | ------------------------------------------------------------- |
-   | `TELEGRAM_CLIENT_ID`          | All                 | The client ID that BotFather gives you                        |
-   | `TELEGRAM_ANDROID_LOGIN_HOST` | Android             | The login domain that BotFather gives to your Android app     |
-   | `TELEGRAM_APPLE_LOGIN_HOST`   | iOS, macOS          | The login domain that BotFather gives to your Apple app       |
-   | `TELEGRAM_DESKTOP_LOGIN_PAGE` | Windows, Linux      | The address of [your login page](../README.md#windows-and-linux) |
+   | Value              | Used by        | What it is                                                       |
+   | ------------------ | -------------- | ---------------------------------------------------------------- |
+   | `clientId`         | All            | The client ID that BotFather gives you                           |
+   | `androidLoginHost` | Android        | The login domain that BotFather gives to your Android app        |
+   | `appleLoginHost`   | iOS, macOS     | The login domain that BotFather gives to your Apple app          |
+   | `loginPage`        | Windows, Linux | The address of [your login page](../README.md#windows-and-linux) |
 
-2. Run the app with the command above.
-
-3. Press **Show setup details**, and register in BotFather the values that it shows for this build.
+2. Run the app, press **Show setup details**, and register in BotFather the values that it shows for this build.
 
 Then, depending on the platform:
 
-- **Android, Windows**: nothing else to do.
+- **Android**: write your `androidLoginHost` in [`AndroidManifest.xml`](android/app/src/main/AndroidManifest.xml) too, as the `android:host` of the login link.
 - **iOS, macOS**: open `Runner.xcworkspace`, in `ios/` or `macos/`, with Xcode. In **Signing & Capabilities** choose your team, and add the [associated domains](../README.md#ios-and-macos). If the bundle ID is not available, choose another one.
 - **Linux**: install the [requirements of Flutter](https://docs.flutter.dev/platform-integration/linux/setup). The login page opens with `xdg-open`.
 - **Web**: BotFather does not accept local addresses. Publish the app on a site with HTTPS, for instance at `https://example.com/demo/`:
 
   ```bash
-  flutter build web --base-href /demo/ --dart-define-from-file=bot.json
+  flutter build web --base-href /demo/
   ```
 
 ---
@@ -57,6 +55,7 @@ Then, depending on the platform:
 | File                                                       | What it shows                                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------- |
 | [`lib/main.dart`](lib/main.dart)                           | The configuration, the login, and what to do with every error |
+| [`lib/src/bot.dart`](lib/src/bot.dart)                     | The values of the bot                                         |
 | [`lib/src/telegram_form.dart`](lib/src/telegram_form.dart) | A screen that adapts from a small phone to an ultrawide monitor |
 | [`test/widget_test.dart`](test/widget_test.dart)           | How to fake the login in your tests                           |
 | [`login_page/`](login_page)                                | A login page for Windows and Linux with its own style, in three languages |

@@ -1,40 +1,35 @@
 import 'package:flutter/foundation.dart';
 
-/// What [@BotFather](https://t.me/botfather) says about the bot, in **Bot
-/// Settings → Login Widget**.
+/// The bot that the example logs in with: the demo bot of VDES.
 ///
-/// None of these values is a secret: they are part of every app that uses them.
+/// To use yours, replace these values with the ones that
+/// [@BotFather](https://t.me/botfather) shows in **Bot Settings → Login
+/// Widget**. None of them is a secret: they are part of every app that uses
+/// them.
+const demoBot = Bot(
+  clientId: '8719696498',
+  androidLoginHost: 'app1529727632-login.tg.dev',
+  appleLoginHost: 'app2843219543-login.tg.dev',
+  loginPage: 'https://vdes.it/telegram-native-login/index.html',
+);
+
+/// What BotFather says about a bot.
 final class Bot {
   const Bot({
-    this.clientId = '',
-    this.androidLoginHost = '',
-    this.appleLoginHost = '',
-    this.loginPage = '',
+    required this.clientId,
+    required this.androidLoginHost,
+    required this.appleLoginHost,
+    required this.loginPage,
   });
-
-  /// Reads the values passed with `--dart-define-from-file=bot.json`.
-  const Bot.fromEnvironment()
-    : this(
-        clientId: const String.fromEnvironment(clientIdKey),
-        androidLoginHost: const String.fromEnvironment(androidLoginHostKey),
-        appleLoginHost: const String.fromEnvironment(appleLoginHostKey),
-        loginPage: const String.fromEnvironment(loginPageKey),
-      );
-
-  static const clientIdKey = 'TELEGRAM_CLIENT_ID';
-  static const androidLoginHostKey = 'TELEGRAM_ANDROID_LOGIN_HOST';
-  static const appleLoginHostKey = 'TELEGRAM_APPLE_LOGIN_HOST';
-  static const loginPageKey = 'TELEGRAM_DESKTOP_LOGIN_PAGE';
 
   final String clientId;
 
-  /// The login domain of the Android app, such as `app123456-login.tg.dev`.
+  /// The login domain of the Android app.
   ///
-  /// `android/app/build.gradle.kts` gives it to the manifest too.
+  /// It is also in `android/app/src/main/AndroidManifest.xml`.
   final String androidLoginHost;
 
-  /// The login domain of the iOS and macOS app, such as
-  /// `app654321-login.tg.dev`.
+  /// The login domain of the iOS and macOS app.
   ///
   /// It is also in the associated domains, in Xcode.
   final String appleLoginHost;
@@ -42,25 +37,11 @@ final class Bot {
   /// The address of the login page for Windows and Linux.
   final String loginPage;
 
-  static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
-
   /// The login domain of this app: BotFather gives a different one to each.
-  String get loginHost => _isAndroid ? androidLoginHost : appleLoginHost;
-
-  /// The name of the value that sets [loginHost].
-  String get loginHostKey =>
-      _isAndroid ? androidLoginHostKey : appleLoginHostKey;
+  String get loginHost => defaultTargetPlatform == TargetPlatform.android
+      ? androidLoginHost
+      : appleLoginHost;
 
   /// The link that brings users back to the app on Android, iOS and macOS.
   String get redirectUri => 'https://$loginHost/tglogin';
-
-  /// Whether there is everything that the login needs on this platform.
-  bool get isReady =>
-      clientId.isNotEmpty &&
-      (kIsWeb ||
-          switch (defaultTargetPlatform) {
-            TargetPlatform.windows ||
-            TargetPlatform.linux => loginPage.isNotEmpty,
-            _ => loginHost.isNotEmpty,
-          });
 }

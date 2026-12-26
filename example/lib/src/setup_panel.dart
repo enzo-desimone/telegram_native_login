@@ -62,14 +62,13 @@ class SetupPanel extends StatelessWidget {
           defaultTargetPlatform == TargetPlatform.linux);
 
   List<_Entry> get _fromBotFather => [
-    _Entry('Client ID', bot.clientId, ifEmpty: 'Set ${Bot.clientIdKey}'),
+    _Entry('Client ID', bot.clientId),
     if (!kIsWeb && !_isDesktopWithPage)
       _Entry(
         defaultTargetPlatform == TargetPlatform.android
             ? 'App Link'
             : 'Universal Link',
-        bot.loginHost.isEmpty ? '' : bot.redirectUri,
-        ifEmpty: 'Set ${bot.loginHostKey}',
+        bot.redirectUri,
         note: switch (identity.isLinkVerified) {
           true => 'Verified by Android.',
           false =>
@@ -102,7 +101,6 @@ class SetupPanel extends StatelessWidget {
         _Entry(
           'Login page',
           bot.loginPage,
-          ifEmpty: 'Set ${Bot.loginPageKey}',
           note: 'Register it exactly as it is.',
         ),
       ],
@@ -128,24 +126,20 @@ class SetupPanel extends StatelessWidget {
     };
   }
 
-  String get _dartConfiguration {
-    String or(String value, String sample) => value.isEmpty ? sample : value;
-    final android = or(bot.androidLoginHost, 'app123456-login.tg.dev');
-    final apple = or(bot.appleLoginHost, 'app654321-login.tg.dev');
-    return '''
+  String get _dartConfiguration =>
+      '''
 final telegramLogin = TelegramNativeLogin(
   TelegramLoginConfig(
-    clientId: '${or(bot.clientId, '123456789')}',
+    clientId: '${bot.clientId}',
     redirectUri: defaultTargetPlatform == TargetPlatform.android
-        ? 'https://$android/tglogin'
-        : 'https://$apple/tglogin',
+        ? 'https://${bot.androidLoginHost}/tglogin'
+        : 'https://${bot.appleLoginHost}/tglogin',
     desktop: const TelegramDesktopConfig(
-      loginPage: '${or(bot.loginPage, 'https://example.com/telegram-login.html')}',
+      loginPage: '${bot.loginPage}',
     ),
   ),
 );
 ''';
-  }
 }
 
 final class _Entry {

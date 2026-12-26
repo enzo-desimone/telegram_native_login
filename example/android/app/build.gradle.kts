@@ -1,20 +1,8 @@
-import java.util.Base64
-
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
-
-// The values passed with --dart-define, for the manifest to use the same ones as the Dart code.
-val dartDefines = (findProperty("dart-defines") as String?)
-    .orEmpty()
-    .split(",")
-    .filter(String::isNotEmpty)
-    .associate { encoded ->
-        val define = String(Base64.getDecoder().decode(encoded))
-        define.substringBefore("=") to define.substringAfter("=")
-    }
 
 android {
     namespace = "dev.telegram_native_login_example"
@@ -32,8 +20,6 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["telegramLoginHost"] =
-            dartDefines["TELEGRAM_ANDROID_LOGIN_HOST"] ?: "app123456-login.tg.dev"
     }
 
     buildTypes {
